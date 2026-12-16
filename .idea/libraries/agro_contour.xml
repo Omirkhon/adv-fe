@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="agro-contour">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/outputs/agro-contour.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { assessRisk, summarize } from '../src/domain/erosion.js';
+import { createMockApi } from '../src/shared/api.js';
+const field = { wind: 15, sand: 80, vegetation: 20, slope: 0, area: 100 };
+test('high risk and protection reduction', () => { assert.deepEqual(assessRisk(field), { score: 70, level: 'high' }); assert.equal(assessRisk(field, 50).score, 35); });
+test('classification boundaries after rounding', () => { for (const [wind, score, level] of [[0,0,'low'],[22.2857,39,'low'],[22.8571,40,'medium'],[36.5714,64,'medium'],[37.1429,65,'high']]) assert.deepEqual(assessRisk({ wind, sand:0, vegetation:100, slope:0 }), { score, level }); });
+test('invalid and non-finite values rejected', () => { for (const value of [-1,101,NaN,Infinity,undefined]) assert.throws(() => assessRisk({ ...field, sand:value }), RangeError); assert.throws(() => assessRisk(field,81), RangeError); });
+test('scores clamped and area weighted', () => { assert.equal(assessRisk({wind:40,sand:100,vegetation:0,slope:90}).score,100); assert.deepEqual(summarize([],0),{area:0,highArea:0,average:0}); assert.equal(summarize([field,{...field,area:300,wind:0,sand:0,vegetation:100}],0).average,18); });
+test('mock returns isolated data and supports failure', async () => { const api=createMockApi({delay:0}); const a=await api.getFields(); a[0].name='changed'; assert.notEqual((await api.getFields())[0].name,'changed'); await assert.rejects(api.getFields({fail:true}),/Не удалось/); });
+test('mock supports request cancellation', async () => { const controller=new AbortController(); const request=createMockApi({delay:100}).getFields({signal:controller.signal}); controller.abort(); await assert.rejects(request,{name:'AbortError'}); });
