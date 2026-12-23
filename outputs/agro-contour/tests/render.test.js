@@ -10,7 +10,7 @@ test('application modules render with injected API', async () => {
     const { StoreProvider } = await server.ssrLoadModule('/src/app/Store.jsx');
     const { createMockApi } = await server.ssrLoadModule('/src/shared/api.js');
     for (const [path, expected] of [
-      ['/src/app/App.jsx', 'Загружаем пространственные данные'],
+      ['/src/app/App.jsx', 'Загрузка раздела'],
       ['/src/features/projects/Projects.jsx', 'Новый проект'],
       ['/src/features/account/Account.jsx', 'Войти в деморежим'],
     ]) {
