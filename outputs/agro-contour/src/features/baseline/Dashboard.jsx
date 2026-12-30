@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../app/Store';
 import { assessRisk, riskLabels, summarize } from '../../domain/erosion';
-const colors = { low: '#7c8faa', medium: '#e5bc69', high: '#d78263' };
+const colors = { low: '#57966b', medium: '#e5bc69', high: '#d78263' };
 export default function Dashboard() {
   const { state, dispatch, reload } = useStore();
   const [filter, setFilter] = useState('all');

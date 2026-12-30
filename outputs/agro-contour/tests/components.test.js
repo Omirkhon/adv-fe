@@ -10,7 +10,7 @@ test('registry renders a bounded number of records and map handles missing key',
     const { default: GisMap } = await server.ssrLoadModule('/src/features/dashboard/GisMap.jsx');
     const { createDataset } = await server.ssrLoadModule('/src/shared/api.js');
     const { analyzeFields } = await server.ssrLoadModule('/src/domain/registry.js');
-    const html = renderToString(createElement(Registry, { fields: analyzeFields(createDataset(), 0), selected: '01', onSelect() {} }));
+    const html = renderToString(createElement(Registry, { fields: analyzeFields(createDataset(2400), 0), selected: '01', onSelect() {} }));
     assert.equal((html.match(/aria-selected=/g) || []).length, 12);
     assert.ok(html.includes('aria-rowcount="2401"'));
     const empty = renderToString(createElement(Registry, { fields: [], onSelect() {} }));

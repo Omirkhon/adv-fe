@@ -1,8 +1,8 @@
-﻿import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { riskLabels } from '../../domain/erosion';
 import { loadMapGL } from '../../shared/mapgl';
 
-const colors = { low: '#7c8faa', medium: '#e5bc69', high: '#d78263' };
+const colors = { low: '#57966b', medium: '#e5bc69', high: '#d78263' };
 
 function fitFields(map, fields) {
   if (!fields.length) return;

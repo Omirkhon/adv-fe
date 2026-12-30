@@ -1,0 +1,41 @@
+{
+  "measuredAt": "2026-12-23T13:41:37.574Z",
+  "runtime": "v24.19.0",
+  "platform": "win32",
+  "records": 2400,
+  "samples": 30,
+  "warmups": 5,
+  "scope": "Node SSR table microbenchmark, not browser React commits, Lighthouse, INP or full dashboard timing",
+  "before": {
+    "medianMs": 64.601,
+    "htmlBytes": 693788,
+    "dataRows": 2400
+  },
+  "after": {
+    "medianMs": 0.398,
+    "htmlBytes": 3871,
+    "dataRows": 12
+  },
+  "medianReductionPercent": 99.38,
+  "initialJavaScript": {
+    "before": {
+      "files": [
+        "assets/baseline-B55x7hqL.js",
+        "assets/styles-DL31HnLq.js",
+        "assets/erosion-Ck6-pSnA.js",
+        "assets/Projects-i4xUq-fS.js",
+        "assets/Account-yBXOWgfz.js"
+      ],
+      "rawBytes": 215903,
+      "gzipBytes": 70105
+    },
+    "after": {
+      "files": [
+        "assets/main-CFPZ2gXb.js",
+        "assets/styles-DL31HnLq.js"
+      ],
+      "rawBytes": 202363,
+      "gzipBytes": 64734
+    }
+  }
+}

@@ -9,7 +9,7 @@ try {
   const { default: Registry, FieldRow } = await server.ssrLoadModule('/src/features/dashboard/FieldRegistry.jsx');
   const { createDataset } = await server.ssrLoadModule('/src/shared/api.js');
   const { analyzeFields } = await server.ssrLoadModule('/src/domain/registry.js');
-  const fields = analyzeFields(createDataset(), 0);
+  const fields = analyzeFields(createDataset(2400), 0);
   const onSelect = () => {};
   const full = () => h('table', null, h('tbody', null, fields.map((field, i) => h(FieldRow, { key: field.id, field, selected: field.id === '01', onSelect, rowIndex: i + 2 }))));
   const virtual = () => h(Registry, { fields, selected: '01', onSelect });

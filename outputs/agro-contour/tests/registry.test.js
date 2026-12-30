@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createDataset } from '../src/shared/api.js';
 import { analyzeFields, filterFields, getWindow } from '../src/domain/registry.js';
 test('dataset has 2400 unique isolated records and closed geographic rings', () => {
-  const fields = createDataset();
+  const fields = createDataset(2400);
   assert.equal(fields.length, 2400);
   assert.equal(new Set(fields.map(f => f.id)).size, 2400);
   for (const field of fields) {
@@ -17,7 +17,9 @@ test('dataset has 2400 unique isolated records and closed geographic rings', () 
 });
 test('search, risk filtering, empty results and protection are consistent', () => {
   const fields = analyzeFields(createDataset(), 0);
-  assert.equal(filterFields(fields, '  СЕВЕРНОЕ  ', 'all').length, 400);
+  assert.equal(fields.length, 6);
+  assert.ok(fields.every(field => field.locality === 'Жалагаш'));
+  assert.equal(filterFields(fields, '  СЕВЕРНОЕ  ', 'all').length, 1);
   assert.equal(filterFields(fields, 'missing', 'all').length, 0);
   assert.ok(filterFields(fields, '', 'high').every(f => f.risk.score >= 65));
   assert.equal(filterFields(analyzeFields(createDataset(), 80), '', 'high').length, 0);

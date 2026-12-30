@@ -6,31 +6,36 @@ const fields = [
   { id: '05', name: 'Южный контур', area: 221, wind: 16, sand: 82, vegetation: 22, slope: 6, points: '342,196 467,225 524,350 389,390' },
   { id: '06', name: 'Зелёная долина', area: 179, wind: 7, sand: 28, vegetation: 85, slope: 2, points: '484,227 628,267 591,405 539,365' },
 ];
-const demoAreas = [
-  { name: 'Жалагаш', longitude: 64.72, latitude: 45.09 },
-  { name: 'Кызылорда', longitude: 65.31, latitude: 44.89 },
+// Two rows of neighboring demo parcels east of Zhalagash, in [longitude, latitude].
+const demoRings = [
+  [[64.733, 45.100], [64.751, 45.101], [64.750, 45.112], [64.732, 45.111]],
+  [[64.752, 45.101], [64.769, 45.102], [64.769, 45.112], [64.751, 45.112]],
+  [[64.770, 45.102], [64.786, 45.103], [64.788, 45.113], [64.770, 45.112]],
+  [[64.733, 45.085], [64.752, 45.087], [64.751, 45.099], [64.733, 45.098]],
+  [[64.753, 45.087], [64.770, 45.089], [64.769, 45.100], [64.752, 45.099]],
+  [[64.771, 45.089], [64.786, 45.091], [64.786, 45.101], [64.770, 45.100]],
 ];
 
-export function createDataset(count = 2400) {
+export function createDataset(count = demoRings.length) {
   if (!Number.isInteger(count) || count < 0 || count > 100000) throw new RangeError('Invalid record count');
-  const columns = Math.ceil(Math.sqrt(Math.max(count, 2400) / demoAreas.length));
+  const columns = Math.ceil(Math.sqrt(count));
+  const step = 0.24 / columns;
   return Array.from({ length: count }, (_, index) => {
     const template = fields[index % fields.length];
-    const areaIndex = Math.floor(index / fields.length) % demoAreas.length;
-    const area = demoAreas[areaIndex];
-    const localIndex = Math.floor(index / (fields.length * demoAreas.length)) * fields.length + index % fields.length;
-    const step = 0.24 / columns;
-    const longitude = area.longitude + (localIndex % columns) * step;
-    const latitude = area.latitude + Math.floor(localIndex / columns) * step * 0.7;
+    const demoRing = demoRings[index];
+    const longitude = 65.31 + (index % columns) * step;
+    const latitude = 44.89 + Math.floor(index / columns) * step * 0.7;
+    const ring = demoRing ? demoRing.map(point => [...point]) : [
+      [longitude, latitude], [longitude + step * 0.82, latitude + step * 0.04],
+      [longitude + step * 0.76, latitude + step * 0.58], [longitude + step * 0.04, latitude + step * 0.54],
+    ];
     return { ...template, id: String(index + 1).padStart(2, '0'),
-      locality: area.name,
-      name: index < 6 ? template.name : template.name + ' №' + (index + 1),
-      coordinates: [[[longitude, latitude], [longitude + step * 0.82, latitude + step * 0.04],
-        [longitude + step * 0.76, latitude + step * 0.58], [longitude + step * 0.04, latitude + step * 0.54],
-        [longitude, latitude]]] };
+      locality: demoRing ? 'Жалагаш' : 'Кызылорда',
+      name: demoRing ? template.name : template.name + ' №' + (index + 1),
+      coordinates: [[...ring, [...ring[0]]]] };
   });
 }
-export function createMockApi({ delay = 650, count = 2400 } = {}) {
+export function createMockApi({ delay = 650, count = demoRings.length } = {}) {
   return { async getFields({ signal, fail = false } = {}) {
     await new Promise((resolve, reject) => {
       if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
