@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
 test('registry renders a bounded number of records and map handles missing key', async () => {
-  const server = await createServer({ envFile: false, server: { middlewareMode: true }, appType: 'custom' });
+  const server = await createServer({ configLoader: 'native', envFile: false, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, ws: false, hmr: false }, appType: 'custom' });
   try {
     const { default: Registry } = await server.ssrLoadModule('/src/features/dashboard/FieldRegistry.jsx');
     const { default: GisMap } = await server.ssrLoadModule('/src/features/dashboard/GisMap.jsx');
