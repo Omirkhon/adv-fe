@@ -37,13 +37,12 @@ function Layout({ role, setRole }) {
     <div className="workspace">
       <header className="topbar">
         <span>Агроландшафтная лаборатория</span>
-        <label>Демонстрационная роль <select value={role} onChange={event => setRole(event.target.value)}>
+        <label>Роль <select value={role} onChange={event => setRole(event.target.value)}>
           {Object.entries(roles).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select></label>
       </header>
       <main>
         <Suspense fallback={<p role="status">Загрузка раздела…</p>}><Outlet/></Suspense>
-        <footer>АгроКонтур · Assignment 3</footer>
       </main>
     </div>
   </div>;
@@ -74,8 +73,8 @@ export function AppRoutes({ role, changeRole }) {
     <Route element={<Layout role={role} setRole={changeRole}/>}>
       <Route index element={<Navigate replace to="/dashboard"/>}/>
       <Route path="dashboard">
-        <Route index element={<Dashboard/>}/>
-        <Route path="fields/:fieldId" element={<Dashboard/>}/>
+        <Route index element={<Dashboard role={role}/>}/>
+        <Route path="fields/:fieldId" element={<Dashboard role={role}/>}/>
       </Route>
       <Route element={<RequireRole role={role} module="projects"/>}>
         <Route path="projects" element={<Projects/>}/>

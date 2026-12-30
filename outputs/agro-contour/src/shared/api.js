@@ -1,3 +1,5 @@
+import { canAccess } from '../app/permissions.js';
+
 const fields = [
   { id: '01', name: 'Северное поле', area: 248, wind: 17, sand: 78, vegetation: 18, slope: 3, points: '110,75 300,50 322,175 145,205' },
   { id: '02', name: 'Степной участок', area: 186, wind: 14, sand: 66, vegetation: 32, slope: 5, points: '320,52 492,84 466,206 338,174' },
@@ -36,14 +38,23 @@ export function createDataset(count = demoRings.length) {
   });
 }
 export function createMockApi({ delay = 650, count = demoRings.length } = {}) {
-  return { async getFields({ signal, fail = false } = {}) {
-    await new Promise((resolve, reject) => {
-      if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
-      const abort = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
-      const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, delay);
-      signal?.addEventListener('abort', abort, { once: true });
-    });
-    if (fail) throw new Error('Не удалось загрузить участки. Повторите запрос.');
-    return createDataset(count);
-  } };
+  const addedFields = [];
+  return {
+    addField(role, data) {
+      if (!canAccess(role, 'addField')) throw new Error('Нет доступа к добавлению участков.');
+      const field = { ...data, id: 'custom-' + (addedFields.length + 1) };
+      addedFields.push(field);
+      return field;
+    },
+    async getFields({ signal, fail = false } = {}) {
+      await new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+        const abort = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
+        const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, delay);
+        signal?.addEventListener('abort', abort, { once: true });
+      });
+      if (fail) throw new Error('Не удалось загрузить участки. Повторите запрос.');
+      return [...createDataset(count), ...addedFields];
+    },
+  };
 }

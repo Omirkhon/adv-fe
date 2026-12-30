@@ -5,6 +5,7 @@ function reducer(state, action) {
   switch (action.type) {
     case 'loading': return { ...state, status: 'loading', error: '' };
     case 'loaded': return { ...state, status: 'success', fields: action.fields };
+    case 'addField': return { ...state, fields: [...state.fields, action.field] };
     case 'error': return { ...state, status: 'error', error: action.error };
     case 'set': return { ...state, [action.key]: action.value };
     case 'addProject': return { ...state, projects: [...state.projects, action.project], notifications: [`Создан проект «${action.project.name}»`, ...state.notifications].slice(0, 10) };
@@ -24,6 +25,12 @@ export function StoreProvider({ api, children }) {
     try { dispatch({ type: 'loaded', fields: await api.getFields({ fail }) }); }
     catch (e) { dispatch({ type: 'error', error: e.message }); }
   }
-  return <Context.Provider value={{ state, dispatch, reload }}>{children}</Context.Provider>;
+  function addField(role, data) {
+    if (state.status !== 'success') throw new Error('Дождитесь загрузки участков.');
+    const field = api.addField(role, data);
+    dispatch({ type: 'addField', field });
+    return field;
+  }
+  return <Context.Provider value={{ state, dispatch, reload, addField }}>{children}</Context.Provider>;
 }
 export function useStore() { const store = useContext(Context); if (!store) throw new Error('StoreProvider отсутствует'); return store; }
